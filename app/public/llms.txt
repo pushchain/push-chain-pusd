@@ -15,10 +15,11 @@
 
 Read the Skill — it's the single, self-contained integration guide.
 Mint and redeem code for both off-chain SDK paths and on-chain
-Solidity, plus addresses, fees, ABI fragments, and gotchas:
+Solidity, plus addresses, fees, events, errors, ABI fragments, and
+gotchas:
 
-- **Skill (markdown):** https://pusd.push.org/agents/skill/push-pusd/SKILL.md
-- **Human-rendered version:** https://pusd.push.org/docs#developer
+- [Skill (markdown)](https://pusd.push.org/agents/skill/push-pusd/SKILL.md): the full integration guide — fetch this first
+- [Human-rendered version](https://pusd.push.org/docs#developer): same content on the docs page (needs a JS browser; agents should fetch the Skill instead)
 
 ## Live deployment (Donut Testnet)
 
@@ -34,6 +35,10 @@ Solidity, plus addresses, fees, ABI fragments, and gotchas:
 
 Always interact with the **proxy** addresses. Implementations change
 on upgrade; the proxies do not.
+
+Testnet assets: every reserve token has a public `faucet()` on its
+origin chain, and native-EOA gas comes from the
+[Push Chain faucet](https://faucet.push.org/) — details in the Skill.
 
 ## Two products, one entry point
 
@@ -59,7 +64,13 @@ sidecar that receives a haircut on harvested LP fees.
 > caller's PUSD into vault inventory. User-facing API unchanged. The
 > vault accumulates diverse reserve inventory organically, unblocking
 > stable/stable LP. `PUSDPlusVault.rebalance()` is now permissionless
-> after a 1h cooldown (KEEPER bypasses), decentralizing liveness.
+> after a cooldown (1h default, admin-tunable, hard-capped at 24h;
+> KEEPER bypasses), decentralizing liveness.
+
+> **Deployment 6 (2026-05-18)** — fresh full redeploy of all four
+> proxies for the new 10-token reserve wrapper set. BNB pair naming
+> migrated `.bnb` → `.bsc` in the manager registry (ERC-20 metadata
+> still reads `.bnb`). Addresses above are Deployment 6.
 
 ## The two integration paths (the architectural fact every integrator needs)
 
@@ -97,10 +108,11 @@ The full source — frontend, contracts, design docs, deploy scripts —
 lives in the open-source repo. Use it when you need to read the actual
 contracts, modify the dApp, or deploy your own instance:
 
-- **Repo:** https://github.com/pushchain/push-chain-pusd
-- **Solidity:** https://github.com/pushchain/push-chain-pusd/tree/main/contracts/src
-- **React app:** https://github.com/pushchain/push-chain-pusd/tree/main/app
-- **Design docs and ADRs:** https://github.com/pushchain/push-chain-pusd/tree/main/docs
+- [Repo](https://github.com/pushchain/push-chain-pusd): full open-source monorepo
+- [Solidity](https://github.com/pushchain/push-chain-pusd/tree/main/contracts/src): the contracts — ground truth
+- [Deployed addresses](https://github.com/pushchain/push-chain-pusd/blob/main/contracts/deployed.txt): every deployment, newest first
+- [React app](https://github.com/pushchain/push-chain-pusd/tree/main/app): the reference dApp
+- [Design docs and ADRs](https://github.com/pushchain/push-chain-pusd/tree/main/docs): architecture and decisions
 
 ## When the Skill and the Solidity disagree
 

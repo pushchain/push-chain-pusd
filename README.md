@@ -12,12 +12,14 @@
 
 | Contract       | Proxy address                                |
 | -------------- | -------------------------------------------- |
-| PUSD           | `0x488d080e16386379561a47A4955D22001d8A9D89` |
-| PUSDManager    | `0x7A24Eea43a1095e9Dc652AB9Cba156a93Ed5Ed46` |
-| PUSDPlusVault  | `0xb55a5B36d82D3B7f18Afe42F390De565080A49a1` |
-| InsuranceFund  | `0xFF7E741621ad5d39015759E3d606A631Fa319a62` |
+| PUSD           | `0x774c799646bB60103e38Fd65b18D81bbDD1Aa760` |
+| PUSDManager    | `0x775A23E81fCd1f9C2997663b45401bEe80e4242A` |
+| PUSDPlusVault  | `0x9C7A8Bae46d4dd0496bD3016d1D8FB9e83E68F16` |
+| InsuranceFund  | `0x995348eABc39ecdF591b8A93B3568Dc3C1c0BBAD` |
 
-All four are UUPS proxies. Historical deployments are in [`contracts/deployed.txt`](contracts/deployed.txt).
+All four are UUPS proxies (Deployment 6, 2026-05-18). The source of
+truth for live addresses is [`contracts/deployed.txt`](contracts/deployed.txt)
+(newest deployment first) — update this table from there.
 
 ## Repository layout
 
@@ -56,7 +58,7 @@ The source for both files lives in [`app/public/`](app/public/).
 4. **Mint PUSD+** — call `PUSDManager.depositToPlus(tokenIn, amount, recipient)`. `tokenIn` may be PUSD (wrap path) or any enabled reserve (direct path). Under **v2.1**, the direct path forwards reserves straight to the vault (no intermediate PUSD mint); the wrap path basket-redeems caller's PUSD into vault inventory. PUSD+ is minted at pre-deposit NAV; quote with `PUSDPlusVault.previewMintPlus`.
 5. **Redeem PUSD+** — call `PUSDManager.redeemFromPlus(plusAmount, preferredAsset, allowBasket, recipient)`. The vault burns PUSD+ at current NAV; **v2.1** drains the user's preferred asset first when sourcing PUSD. If the vault can't fulfil instantly, the residual is queued and settled by `PUSDPlusVault.fulfillQueueClaim(queueId)` once liquidity is available. No fees on the compose path.
 
-> **Latest upgrade**: V2.1 (2026-05-06, Deployment 5). PUSDManager.depositToPlus rewritten to send reserves directly to the vault instead of round-tripping through the manager — solves the LP-inventory bootstrap problem. PUSDPlusVault.rebalance is now permissionless after a 1h cooldown (KEEPER bypasses). See [ADR 0006](docs/design/decisions/0006-direct-vault-deposit.md) for the full rationale.
+> **Latest deployment**: Deployment 6 (2026-05-18) — fresh full redeploy of all four proxies for the new 10-token reserve wrapper set; BNB pair naming migrated `.bnb` → `.bsc` in the manager registry. Latest contract-logic upgrade: V2.1 (2026-05-06, Deployment 5) — PUSDManager.depositToPlus rewritten to send reserves directly to the vault instead of round-tripping through the manager, and PUSDPlusVault.rebalance made permissionless after a cooldown (1h default, capped at 24h; KEEPER bypasses). See [ADR 0006](docs/design/decisions/0006-direct-vault-deposit.md) for the full rationale.
 
 Cross-chain mints and redeems (user holds the stablecoin on an external chain) are handled by the Push Chain universal transaction layer — see [`app/README.md`](app/README.md) for the SDK call shapes.
 

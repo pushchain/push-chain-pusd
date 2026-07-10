@@ -163,7 +163,7 @@ KEEPER (no cooldown) OR anyone (after publicRebalanceCooldown elapsed)
 | GUARDIAN multisig → vault/IF              | Pause-only; cannot unpause                                 |
 | DEFAULT_ADMIN timelock (mainnet target; testnet today: admin EOA) | Upgrade authority + role rotation + unpause                |
 
-> **Governance posture today (Deployment 4 testnet)**: DEFAULT_ADMIN, UPGRADER, and the multisig roles are all currently held by the admin EOA `0xA1c1AF949C5752E9714cFE54f444cE80f078069A`. No `TimelockController` is deployed. Upgrades execute on a single signature. The multisig/timelock language above describes the **mainnet target** per [ADR 0002](decisions/0002-access-control-model.md) — bringup happens before mainnet launch.
+> **Governance posture today (Deployment 6 testnet)**: DEFAULT_ADMIN, UPGRADER, and the multisig roles are all currently held by the admin EOA `0xA1c1AF949C5752E9714cFE54f444cE80f078069A`. No `TimelockController` is deployed. Upgrades execute on a single signature. The multisig/timelock language above describes the **mainnet target** per [ADR 0002](decisions/0002-access-control-model.md) — bringup happens before mainnet launch.
 
 ## Storage discipline
 
@@ -177,10 +177,10 @@ KEEPER (no cooldown) OR anyone (after publicRebalanceCooldown elapsed)
 
 | Contract       | Proxy                                        |
 | -------------- | -------------------------------------------- |
-| PUSD           | `0x488d080e16386379561a47A4955D22001d8A9D89` |
-| PUSDManager    | `0x7A24Eea43a1095e9Dc652AB9Cba156a93Ed5Ed46` |
-| PUSDPlusVault  | `0xb55a5B36d82D3B7f18Afe42F390De565080A49a1` |
-| InsuranceFund  | `0xFF7E741621ad5d39015759E3d606A631Fa319a62` |
+| PUSD           | `0x774c799646bB60103e38Fd65b18D81bbDD1Aa760` |
+| PUSDManager    | `0x775A23E81fCd1f9C2997663b45401bEe80e4242A` |
+| PUSDPlusVault  | `0x9C7A8Bae46d4dd0496bD3016d1D8FB9e83E68F16` |
+| InsuranceFund  | `0x995348eABc39ecdF591b8A93B3568Dc3C1c0BBAD` |
 
 Source of truth: [`contracts/deployed.txt`](../../contracts/deployed.txt).
 

@@ -35,6 +35,7 @@ const ROOT = resolve(APP, '..'); // repo root
 
 const P = {
   deployed: resolve(ROOT, 'contracts/deployed.txt'),
+  readme: resolve(ROOT, 'README.md'),
   env: resolve(APP, '.env'),
   envLocal: resolve(APP, '.env.local'),
   skill: resolve(APP, 'public/agents/skill/push-pusd/SKILL.md'),
@@ -69,6 +70,7 @@ if (existsSync(P.llmsDist) && read(P.llms) !== read(P.llmsDist)) {
 const skill = read(P.skill);
 const llms = read(P.llms);
 const deployed = read(P.deployed);
+const readme = read(P.readme);
 
 // ---------------------------------------------------------------------------
 // 1. Proxy addresses + chain/RPC — deployed.txt is truth; SKILL frontmatter,
@@ -85,7 +87,7 @@ for (const { label, env: ev, fm } of PROXIES) {
   const truth = firstVar(deployed, ev);
   if (!truth) { fail(`${ev}: not found in contracts/deployed.txt`); continue; }
 
-  // SKILL frontmatter:  pusd: '0x..'
+  // SKILL frontmatter (nested under `metadata:`):  pusd: '0x..'
   const fmVal = (skill.match(new RegExp(`${fm}:\\s*'(0x[0-9a-fA-F]{40})'`)) || [])[1];
   if (!fmVal) fail(`${label}: missing from SKILL frontmatter (key ${fm})`);
   else if (lc(fmVal) !== lc(truth)) fail(`${label}: SKILL frontmatter ${fmVal} != deployed.txt ${truth}`);
@@ -93,7 +95,7 @@ for (const { label, env: ev, fm } of PROXIES) {
   // Markdown table cell:  | PUSD  | `0x..` |   (the `\\s*\\|` after the label
   // stops "PUSD" from matching "PUSDManager"/"PUSDPlusVault").
   const cell = new RegExp(`\\|\\s*${label}\\s*\\|\\s*\`(0x[0-9a-fA-F]{40})\``, 'g');
-  for (const [src, text] of [['SKILL', skill], ['llms', llms]]) {
+  for (const [src, text] of [['SKILL', skill], ['llms', llms], ['README', readme]]) {
     const hits = [...text.matchAll(cell)].map((m) => m[1]);
     if (!hits.length) fail(`${label}: no address-table row found in ${src}`);
     for (const h of hits) if (lc(h) !== lc(truth)) fail(`${label}: ${src} table ${h} != deployed.txt ${truth}`);
@@ -108,9 +110,11 @@ for (const { label, env: ev, fm } of PROXIES) {
 }
 
 // chain id / rpc in SKILL frontmatter + llms vs deployed.txt
+// (frontmatter value is quoted — Agent Skills `metadata` is string-to-string)
 const chainId = firstVar(deployed, 'VITE_CHAIN_ID');
-if (chainId && !new RegExp(`chain_id:\\s*${chainId}\\b`).test(skill)) fail(`chain_id ${chainId} not in SKILL frontmatter`);
+if (chainId && !new RegExp(`chain_id:\\s*'?${chainId}\\b`).test(skill)) fail(`chain_id ${chainId} not in SKILL frontmatter`);
 if (chainId && !skill.includes(chainId)) fail(`chain id ${chainId} not in SKILL body`);
+if (chainId && !llms.includes(chainId)) fail(`chain id ${chainId} not in llms.txt`);
 const rpc = firstVar(deployed, 'VITE_RPC_URL');
 if (rpc && !skill.includes(rpc)) fail(`RPC ${rpc} not in SKILL`);
 if (rpc && !llms.includes(rpc)) fail(`RPC ${rpc} not in llms.txt`);
@@ -132,6 +136,10 @@ if (!reserveSet.size) fail('No addSupportedToken rows parsed from AddSupportedTo
 for (const a of reserveSet) if (!skillReserveSet.has(a)) fail(`Reserve ${a} on-chain but missing from SKILL reserve table`);
 for (const a of skillReserveSet) if (!reserveSet.has(a)) fail(`Reserve ${a} in SKILL table but not in AddSupportedTokens.s.sol`);
 for (const ns of namespaceSet) if (!skill.includes(ns)) fail(`chainNamespace "${ns}" on-chain but not documented in SKILL`);
+
+// Registered token names (e.g. USDT.bsc) must appear in the reserve table too.
+const nameSet = new Set(reserveRows.map((m) => m[2]));
+for (const nm of nameSet) if (!reserveSection.includes(nm)) fail(`Reserve token name "${nm}" on-chain but missing from SKILL reserve table`);
 
 // ---------------------------------------------------------------------------
 // 3. Entrypoint signatures — committed ABI must match the canonical set, and

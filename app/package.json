@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && node scripts/generate-llms-full.mjs",
     "lint": "eslint .",
     "check:agent-docs": "node scripts/check-agent-docs-drift.mjs",
     "preview": "vite preview",
