@@ -218,7 +218,12 @@ export function ConvertPanel({ initialMode = 'mint', advanced = false }: Props) 
 
   const amountValid = parsedAmount > 0n;
   const exceedsBalance = balanceKnown && parsedAmount > balance;
-  const solventHalt = invariants.state === 'violation';
+  // A deposit is collateralized in the same transaction that mints PUSD, so
+  // it cannot increase the reserve deficit. Keep the client-side solvency
+  // circuit breaker on reserve outflows only; applying it to mint trapped the
+  // protocol in a state where users could not add fresh backing whenever the
+  // monitoring reads briefly (or genuinely) reported a deficit.
+  const solventHalt = mode === 'redeem' && invariants.state === 'violation';
 
   // Declared early so feeAmount (below) can reference it. Toggle UI is rendered later.
   const [allowBasket, setAllowBasket] = useState(false);
