@@ -1,5 +1,5 @@
 const API_BASE = (import.meta.env.VITE_PUSHCHAIN_API_ENDPOINT as string | undefined)
-  ?? 'https://us-east1-push-dev-apps.cloudfunctions.net/helloWorld';
+  ?? 'https://us-east1-push-prod-apps.cloudfunctions.net/pushpointsrewardsystem';
 
 const WEBHOOK_URL = `${API_BASE}/api/v3/pusd/events`;
 
